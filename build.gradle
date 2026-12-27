@@ -1,1 +1,3 @@
-plugins { id 'com.android.application' }\nandroid { namespace 'com.beautyhub.salon'; compileSdk 35\n defaultConfig { applicationId 'com.beautyhub.salon'; minSdk 23; targetSdk 35; versionCode 1; versionName '1.0' } }\n
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}
