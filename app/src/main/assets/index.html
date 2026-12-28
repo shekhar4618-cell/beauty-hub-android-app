@@ -49,7 +49,19 @@ footer{text-align:center;padding:20px;color:#8b2864;font-size:13px}
 <button onclick="book()">WhatsApp पर बुकिंग भेजें</button><p class="small">बुकिंग की पुष्टि सैलून द्वारा WhatsApp पर की जाएगी।</p></section>
 <section id="courses"><h2>Beauty Courses</h2><p>Basic to Advance Beauty Course की जानकारी और बैच की उपलब्धता के लिए संपर्क करें।</p><a class="btn" href="https://wa.me/917970448188?text=Hello%20Beauty%20Hub%2C%20I%20want%20details%20about%20beauty%20courses.">Course Enquiry</a></section>
 <section id="offers"><h2>Special Offers</h2><p>शादी-लगन स्पेशल एडवांस बुकिंग शुरू! अपनी तारीख पहले से बुक करें। ऑफर और उपलब्ध स्लॉट के लिए WhatsApp करें।</p><a class="btn" href="https://wa.me/917970448188?text=Hello%20Beauty%20Hub%2C%20please%20share%20current%20offers.">Offers on WhatsApp</a></section>
-<section class="admin"><h2>Salon Manager (इस फोन पर)</h2><p class="small">इस डेमो में सेव की गई पूछताछ इसी डिवाइस में रहती है। अलग-अलग फोन से साझा बुकिंग देखने के लिए ऑनलाइन डेटाबेस/एडमिन लॉगिन जोड़ना होगा।</p><button onclick="showBookings()">इस डिवाइस की enquiries देखें</button><div id="bookings"></div></section>
+<section class="admin" id="owner-login">
+  <h2>🔐 Owner Admin Login</h2>
+  <label>Owner Email</label>
+  <input id="adminEmail" type="email" placeholder="अपना ईमेल डालें">
+  <label>Password</label>
+  <input id="adminPassword" type="password" placeholder="अपना पासवर्ड डालें">
+  <button id="adminLoginBtn" onclick="adminLogin()">Owner Login</button>
+  <p id="adminMessage" class="small"></p>
+  <div id="ownerPanel" style="display:none">
+    <h3>Welcome, Beauty Hub Owner!</h3>
+    <button onclick="adminLogout()">Logout</button>
+  </div>
+</section><section class="admin"><h2>Salon Manager (इस फोन पर)</h2><p class="small">इस डेमो में सेव की गई पूछताछ इसी डिवाइस में रहती है। अलग-अलग फोन से साझा बुकिंग देखने के लिए ऑनलाइन डेटाबेस/एडमिन लॉगिन जोड़ना होगा।</p><button onclick="showBookings()">इस डिवाइस की enquiries देखें</button><div id="bookings"></div></section>
 <section><h2>संपर्क करें</h2><p><b>Beauty Hub Ladies Salon</b><br>कुदरा बाईपास रोड, भभुआ (कैमूर)<br>फोन/WhatsApp: 7970448188</p><a class="btn" href="https://wa.me/917970448188">WhatsApp पर संपर्क करें</a><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Beauty+Hub+Ladies+Salon+Bhabhua+Kaimur">Google Maps खोलें</a><a class="btn" href="https://youtube.com/@beautyhubbhabhuaofficial">YouTube</a><a class="btn" href="https://instagram.com/neelamxmakeup">Instagram</a></section>
 </main><footer>© Beauty Hub Ladies Salon, Bhabhua</footer>
 <script>
@@ -64,4 +76,54 @@ function book(){
  location.href='https://wa.me/917970448188?text='+msg;
 }
 function showBookings(){let a=JSON.parse(localStorage.getItem('bh_enquiries')||'[]');document.getElementById('bookings').innerHTML=a.length?a.map(x=>`<div class="bookrow"><b>${x.n}</b> • ${x.s}<br>${x.d} • ${x.p}<br><small>${x.created}</small></div>`).join(''):'अभी कोई enquiry सेव नहीं है।'}
-</script></body></html>
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC1VgkrwgumdXScQwed9aMHG6aRcS1-od4",
+  authDomain: "beauty-hub-bhabhua.firebaseapp.com",
+  projectId: "beauty-hub-bhabhua",
+  storageBucket: "beauty-hub-bhabhua.firebasestorage.app",
+  messagingSenderId: "410450011939",
+  appId: "1:410450011939:web:642b348f1793e32ce14e96",
+  measurementId: "G-DXRSE8WSSM"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.adminLogin = async function() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const message = document.getElementById("adminMessage");
+
+  try {
+    message.textContent = "Login जाँच हो रहा है...";
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    const adminDoc = await getDoc(doc(db, "admins", result.user.uid));
+
+    if (!adminDoc.exists() || adminDoc.data().role !== "owner") {
+      await signOut(auth);
+      message.textContent = "इस अकाउंट को Owner की अनुमति नहीं है।";
+      return;
+    }
+
+    message.textContent = "Owner Login सफल!";
+    document.getElementById("ownerPanel").style.display = "block";
+  } catch (error) {
+    message.textContent = "Login नहीं हुआ: " + error.message;
+  }
+};
+
+window.adminLogout = async function() {
+  await signOut(auth);
+  document.getElementById("ownerPanel").style.display = "none";
+  document.getElementById("adminMessage").textContent = "आप Logout हो गए हैं।";
+};
+</script>
+</body>
+</html>
