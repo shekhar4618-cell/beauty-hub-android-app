@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace 'com.beautyhub.bhabhua'
+    namespace 'com.beautyhub.salon'
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.beautyhub.bhabhua"
+        applicationId "com.beautyhub.salon"
         minSdk 24
         targetSdk 35
         versionCode 1
