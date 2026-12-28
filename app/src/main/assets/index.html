@@ -67,12 +67,29 @@ footer{text-align:center;padding:20px;color:#8b2864;font-size:13px}
 <script>
 function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 function maps(){location.href='https://www.google.com/maps/search/?api=1&query=Beauty+Hub+Ladies+Salon+Bhabhua+Kaimur'}
-function book(){
- let n=document.getElementById('name').value.trim(),p=document.getElementById('phone').value.trim(),s=document.getElementById('service').value,d=document.getElementById('date').value,nt=document.getElementById('note').value.trim();
- if(!n||!p||!d){alert('कृपया नाम, मोबाइल नंबर और तारीख भरें।');return}
+async function book(){
+ let n=document.getElementById('name').value.trim();
+ let p=document.getElementById('phone').value.trim();
+ let s=document.getElementById('service').value;
+ let d=document.getElementById('date').value;
+ let nt=document.getElementById('note').value.trim();
+
+ if(!n||!p||!d){
+   alert('कृपया नाम, मोबाइल नंबर और तारीख भरें।');
+   return;
+ }
+
  let item={n,p,s,d,nt,created:new Date().toLocaleString()};
- let arr=JSON.parse(localStorage.getItem('bh_enquiries')||'[]');arr.unshift(item);localStorage.setItem('bh_enquiries',JSON.stringify(arr));
+
+ let saved = await window.saveBooking(item);
+
+ if(!saved){
+   alert('Booking ऑनलाइन सेव नहीं हुई। कृपया दोबारा कोशिश करें।');
+   return;
+ }
+
  let msg=`Hello Beauty Hub! Appointment request:%0AName: ${encodeURIComponent(n)}%0AMobile: ${encodeURIComponent(p)}%0AService: ${encodeURIComponent(s)}%0ADate: ${encodeURIComponent(d)}%0ANote: ${encodeURIComponent(nt)}`;
+
  location.href='https://wa.me/917970448188?text='+msg;
 }
 function showBookings(){let a=JSON.parse(localStorage.getItem('bh_enquiries')||'[]');document.getElementById('bookings').innerHTML=a.length?a.map(x=>`<div class="bookrow"><b>${x.n}</b> • ${x.s}<br>${x.d} • ${x.p}<br><small>${x.created}</small></div>`).join(''):'अभी कोई enquiry सेव नहीं है।'}
@@ -80,7 +97,7 @@ function showBookings(){let a=JSON.parse(localStorage.getItem('bh_enquiries')||'
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC1VgkrwgumdXScQwed9aMHG6aRcS1-od4",
@@ -95,7 +112,23 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
+window.saveBooking = async function(item) {
+  try {
+    await addDoc(collection(db, "bookings"), {
+      name: item.n,
+      phone: item.p,
+      service: item.s,
+      date: item.d,
+      note: item.nt,
+      createdAt: serverTimestamp(),
+      status: "Pending"
+    });
+    return true;
+  } catch (error) {
+    console.error("Booking save error:", error);
+    return false;
+  }
+};
 window.adminLogin = async function() {
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
