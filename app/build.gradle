@@ -1,13 +1,14 @@
+
 plugins {
-    id 'com.android.application'
+    id 'com.android.application' version '8.13.2'
 }
 
 android {
-    namespace 'com.example.beautyhub'
+    namespace 'com.beautyhub.bhabhua'
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.example.beautyhub"
+        applicationId "com.beautyhub.bhabhua"
         minSdk 24
         targetSdk 35
         versionCode 1
