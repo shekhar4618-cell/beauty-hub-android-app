@@ -233,10 +233,11 @@ window.saveBooking = async function(item) {
 
   try {
     await addDoc(collection(db, "services"), {
-      name: name,
-      price: price,
-      createdAt: serverTimestamp()
-    });
+  name: name,
+  price: price,
+  priceVisible: false,
+  createdAt: serverTimestamp()
+});
 
     document.getElementById("serviceName").value = "";
     document.getElementById("servicePrice").value = "";
