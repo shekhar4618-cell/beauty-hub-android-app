@@ -297,6 +297,7 @@ window.adminLogin = async function() {
 
     message.textContent = "Owner Login सफल!";
     document.getElementById("ownerPanel").style.display = "block";
+    window.loadServices();
   } catch (error) {
     message.textContent = "Login नहीं हुआ: " + error.message;
   }
