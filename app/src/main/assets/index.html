@@ -63,6 +63,12 @@ footer{text-align:center;padding:20px;color:#8b2864;font-size:13px}
     <h3>Welcome, Beauty Hub Owner!</h3>
     <button onclick="loadBookings()">ऑनलाइन बुकिंग देखें</button>
     <div id="onlineBookings"></div>
+    <hr>
+<h3>💇 Services Management</h3>
+<input id="serviceName" type="text" placeholder="Service का नाम">
+<input id="servicePrice" type="number" placeholder="Service की कीमत">
+<button onclick="addService()">Add New Service</button>
+<div id="servicesManager"></div>
     <button onclick="adminLogout()">Logout</button>
   </div>
 </section>
@@ -200,6 +206,77 @@ window.saveBooking = async function(item) {
     });
   } catch (error) {
     box.textContent = "बुकिंग नहीं खुलीं: " + error.message;
+  }
+};
+  window.addService = async function() {
+  const name = document.getElementById("serviceName").value.trim();
+  const price = Number(document.getElementById("servicePrice").value);
+
+  if (!name || !price || price < 0) {
+    alert("Service का नाम और सही कीमत डालें।");
+    return;
+  }
+
+  try {
+    await addDoc(collection(db, "services"), {
+      name: name,
+      price: price,
+      createdAt: serverTimestamp()
+    });
+
+    document.getElementById("serviceName").value = "";
+    document.getElementById("servicePrice").value = "";
+
+    alert("नई Service सफलतापूर्वक जुड़ गई!");
+    window.loadServices();
+  } catch (error) {
+    alert("Service नहीं जुड़ी: " + error.message);
+  }
+};
+
+window.loadServices = async function() {
+  const box = document.getElementById("servicesManager");
+  box.textContent = "Services लोड हो रही हैं...";
+
+  try {
+    const snapshot = await getDocs(collection(db, "services"));
+    box.innerHTML = "";
+
+    if (snapshot.empty) {
+      box.textContent = "अभी कोई Service नहीं जोड़ी गई है।";
+      return;
+    }
+
+    snapshot.forEach((service) => {
+      const data = service.data();
+      const item = document.createElement("div");
+      item.className = "bookrow";
+
+      const title = document.createElement("b");
+      title.textContent = data.name + " - ₹" + data.price;
+      item.appendChild(title);
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Delete Service";
+      deleteBtn.style.background = "#c62828";
+
+      deleteBtn.onclick = async function() {
+        if (!confirm("क्या आप यह Service हटाना चाहते हैं?")) return;
+
+        try {
+          await deleteDoc(doc(db, "services", service.id));
+          alert("Service हट गई!");
+          window.loadServices();
+        } catch (error) {
+          alert("Delete नहीं हुआ: " + error.message);
+        }
+      };
+
+      item.appendChild(deleteBtn);
+      box.appendChild(item);
+    });
+  } catch (error) {
+    box.textContent = "Services नहीं खुलीं: " + error.message;
   }
 };
 window.adminLogin = async function() {
