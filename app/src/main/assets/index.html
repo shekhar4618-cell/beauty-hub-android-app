@@ -42,7 +42,10 @@ footer{text-align:center;padding:20px;color:#8b2864;font-size:13px}
 <h2>हमारी प्रीमियम सर्विसेज</h2>
 <div id="publicServices">हमारी Services लोड हो रही हैं...</div>
 </section>
-<section id="gallery"><h2>फोटो गैलरी</h2><p>हमारे मेकओवर और सैलून के नए फोटो देखने के लिए WhatsApp पर संपर्क करें।</p><a class="btn" href="https://wa.me/917970448188?text=Hello%20Beauty%20Hub%2C%20please%20share%20your%20salon%20gallery.">Gallery on WhatsApp</a></section>
+<section id="gallery">
+<h2>🖼️ Beauty Hub Photo Gallery</h2>
+<div id="publicGallery">फोटो लोड हो रही हैं...</div>
+</section>
 <section id="booking"><h2>अपॉइंटमेंट बुक करें</h2>
 <label>आपका नाम</label><input id="name" placeholder="अपना नाम लिखें">
 <label>मोबाइल नंबर</label><input id="phone" inputmode="tel" placeholder="मोबाइल नंबर">
@@ -72,7 +75,15 @@ footer{text-align:center;padding:20px;color:#8b2864;font-size:13px}
 <input id="servicePrice" type="number" placeholder="Service की कीमत">
 <button onclick="addService()">Add New Service</button>
 <div id="servicesManager"></div>
-    <button onclick="adminLogout()">Logout</button>
+
+<hr>
+<h3>🖼️ Gallery Management</h3>
+<input id="galleryTitle" type="text" placeholder="फोटो का नाम">
+<input id="galleryImageUrl" type="url" placeholder="Blogger फोटो का सीधा लिंक">
+<button onclick="addGalleryPhoto()">Add Gallery Photo</button>
+<div id="galleryManager"></div>
+
+<button onclick="adminLogout()">Logout</button>
   </div>
 </section>
 
@@ -315,6 +326,92 @@ window.loadServices = async function() {
 };
 
 window.loadPublicServices();
+  window.addGalleryPhoto = async function() {
+ const title = document.getElementById("galleryTitle").value.trim();
+ const imageUrl = document.getElementById("galleryImageUrl").value.trim();
+ if (!title || !imageUrl || !/^https:\/\/.+/i.test(imageUrl)) {
+  alert("फोटो का नाम और सही HTTPS लिंक डालें।");
+  return;
+ }
+ try {
+  await addDoc(collection(db,"gallery"), {title, imageUrl, createdAt: serverTimestamp()});
+  document.getElementById("galleryTitle").value = "";
+  document.getElementById("galleryImageUrl").value = "";
+  alert("फोटो Gallery में जुड़ गई!");
+  window.loadGalleryManager();
+  window.loadPublicGallery();
+ } catch(error) { alert("फोटो नहीं जुड़ी: "+error.message); }
+};
+
+window.loadGalleryManager = async function() {
+ const box = document.getElementById("galleryManager");
+ box.textContent = "Gallery लोड हो रही है...";
+ try {
+  const snapshot = await getDocs(collection(db,"gallery"));
+  box.innerHTML = "";
+  if(snapshot.empty) { box.textContent="अभी कोई फोटो नहीं जोड़ी गई है।"; return; }
+  snapshot.forEach(photo => {
+   const data = photo.data();
+   const item = document.createElement("div");
+   item.className = "bookrow";
+   const title = document.createElement("b");
+   title.textContent = data.title || "Beauty Hub Photo";
+   item.appendChild(title);
+   const img = document.createElement("img");
+   img.src = data.imageUrl;
+   img.alt = data.title || "Beauty Hub";
+   img.style.width = "100%";
+   img.style.maxWidth = "240px";
+   img.style.display = "block";
+   img.style.borderRadius = "12px";
+   item.appendChild(img);
+   const del = document.createElement("button");
+   del.textContent = "Delete Photo";
+   del.style.background = "#c62828";
+   del.onclick = async () => {
+    if(!confirm("क्या यह फोटो हटानी है?")) return;
+    try {
+     await deleteDoc(doc(db,"gallery",photo.id));
+     alert("फोटो हट गई!");
+     window.loadGalleryManager();
+     window.loadPublicGallery();
+    } catch(e) { alert("Delete नहीं हुआ: "+e.message); }
+   };
+   item.appendChild(del);
+   box.appendChild(item);
+  });
+ } catch(error) { box.textContent="Gallery नहीं खुली: "+error.message; }
+};
+
+window.loadPublicGallery = async function() {
+ const box = document.getElementById("publicGallery");
+ box.textContent = "फोटो लोड हो रही हैं...";
+ try {
+  const snapshot = await getDocs(collection(db,"gallery"));
+  box.innerHTML = "";
+  if(snapshot.empty) { box.textContent="अभी Gallery में फोटो उपलब्ध नहीं हैं।"; return; }
+  snapshot.forEach(photo => {
+   const data = photo.data();
+   if(!data.imageUrl || !/^https:\/\/.+/i.test(data.imageUrl)) return;
+   const item = document.createElement("div");
+   item.className = "bookrow";
+   const img = document.createElement("img");
+   img.src = data.imageUrl;
+   img.alt = data.title || "Beauty Hub Gallery";
+   img.loading = "lazy";
+   img.style.width = "100%";
+   img.style.borderRadius = "14px";
+   img.style.display = "block";
+   item.appendChild(img);
+   const title = document.createElement("p");
+   title.textContent = data.title || "";
+   item.appendChild(title);
+   box.appendChild(item);
+  });
+ } catch(error) { box.textContent="Gallery लोड नहीं हुई: " + error.message; }
+};
+
+window.loadPublicGallery();
 window.adminLogin = async function() {
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
@@ -334,6 +431,7 @@ window.adminLogin = async function() {
     message.textContent = "Owner Login सफल!";
     document.getElementById("ownerPanel").style.display = "block";
     window.loadServices();
+    window.loadGalleryManager();
   } catch (error) {
     message.textContent = "Login नहीं हुआ: " + error.message;
   }
