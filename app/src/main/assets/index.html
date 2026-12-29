@@ -232,6 +232,7 @@ window.saveBooking = async function(item) {
 
     alert("नई Service सफलतापूर्वक जुड़ गई!");
     window.loadServices();
+    window.loadPublicServices();
   } catch (error) {
     alert("Service नहीं जुड़ी: " + error.message);
   }
