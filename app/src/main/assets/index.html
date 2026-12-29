@@ -249,6 +249,7 @@ window.saveBooking = async function(item) {
   }
 };
 
+
 window.loadServices = async function() {
   const box = document.getElementById("servicesManager");
   box.textContent = "Services लोड हो रही हैं...";
@@ -268,8 +269,71 @@ window.loadServices = async function() {
       item.className = "bookrow";
 
       const title = document.createElement("b");
-      title.textContent = data.name + " - ₹" + data.price;
+      title.textContent = data.name || "Service";
       item.appendChild(title);
+
+      const currentPrice = document.createElement("p");
+      currentPrice.textContent = "मौजूदा कीमत: ₹" + (data.price ?? 0);
+      item.appendChild(currentPrice);
+
+      const priceInput = document.createElement("input");
+      priceInput.type = "number";
+      priceInput.min = "0";
+      priceInput.value = data.price ?? 0;
+      priceInput.placeholder = "नई कीमत";
+      item.appendChild(priceInput);
+
+      const savePriceBtn = document.createElement("button");
+      savePriceBtn.textContent = "कीमत सेव करें";
+
+      savePriceBtn.onclick = async function() {
+        const newPrice = Number(priceInput.value);
+
+        if (priceInput.value.trim() === "" || !Number.isFinite(newPrice) || newPrice < 0) {
+          alert("कृपया सही कीमत डालें।");
+          return;
+        }
+
+        try {
+          await updateDoc(doc(db, "services", service.id), {
+            price: newPrice
+          });
+          alert("कीमत अपडेट हो गई!");
+          window.loadServices();
+          window.loadPublicServices();
+        } catch (error) {
+          alert("कीमत सेव नहीं हुई: " + error.message);
+        }
+      };
+
+      item.appendChild(savePriceBtn);
+
+      const visibilityBtn = document.createElement("button");
+      visibilityBtn.textContent = data.priceVisible === true
+        ? "Hide Price (ग्राहक से छिपाएँ)"
+        : "Show Price (ग्राहक को दिखाएँ)";
+
+      visibilityBtn.style.background =
+        data.priceVisible === true ? "#c62828" : "#16834a";
+
+      visibilityBtn.onclick = async function() {
+        try {
+          await updateDoc(doc(db, "services", service.id), {
+            priceVisible: data.priceVisible !== true
+          });
+
+          alert(data.priceVisible === true
+            ? "कीमत ग्राहकों से छिप गई!"
+            : "कीमत ग्राहकों को दिखने लगेगी!");
+
+          window.loadServices();
+          window.loadPublicServices();
+        } catch (error) {
+          alert("Price setting नहीं बदली: " + error.message);
+        }
+      };
+
+      item.appendChild(visibilityBtn);
 
       const deleteBtn = document.createElement("button");
       deleteBtn.textContent = "Delete Service";
@@ -282,6 +346,7 @@ window.loadServices = async function() {
           await deleteDoc(doc(db, "services", service.id));
           alert("Service हट गई!");
           window.loadServices();
+          window.loadPublicServices();
         } catch (error) {
           alert("Delete नहीं हुआ: " + error.message);
         }
@@ -294,6 +359,7 @@ window.loadServices = async function() {
     box.textContent = "Services नहीं खुलीं: " + error.message;
   }
 };
+
   
 window.loadPublicServices = async function() {
   const box = document.getElementById("publicServices");
