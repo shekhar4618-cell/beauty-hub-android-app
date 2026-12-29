@@ -38,7 +38,10 @@ footer{text-align:center;padding:20px;color:#8b2864;font-size:13px}
 <div class="tile" onclick="go('offers')"><span>🎁</span>Special Offers</div>
 <div class="tile" onclick="maps()"><span>📍</span>Our Location</div>
 </div>
-<section id="services"><h2>हमारी प्रीमियम सर्विसेज</h2><ul><li>HD Bridal & Airbrush Makeover</li><li>Engagement & Party Makeover</li><li>Premium Hair & Skin Treatment</li><li>Facial, Clean-up & Skin Care</li><li>Hair Styling, Hair Spa & Waxing</li><li>Manicure & Pedicure</li></ul></section>
+<section id="services">
+<h2>हमारी प्रीमियम सर्विसेज</h2>
+<div id="publicServices">हमारी Services लोड हो रही हैं...</div>
+</section>
 <section id="gallery"><h2>फोटो गैलरी</h2><p>हमारे मेकओवर और सैलून के नए फोटो देखने के लिए WhatsApp पर संपर्क करें।</p><a class="btn" href="https://wa.me/917970448188?text=Hello%20Beauty%20Hub%2C%20please%20share%20your%20salon%20gallery.">Gallery on WhatsApp</a></section>
 <section id="booking"><h2>अपॉइंटमेंट बुक करें</h2>
 <label>आपका नाम</label><input id="name" placeholder="अपना नाम लिखें">
@@ -279,6 +282,38 @@ window.loadServices = async function() {
     box.textContent = "Services नहीं खुलीं: " + error.message;
   }
 };
+  window.loadPublicServices = async function() {
+  const box = document.getElementById("publicServices");
+  box.textContent = "Services लोड हो रही हैं...";
+
+  try {
+    const snapshot = await getDocs(collection(db, "services"));
+    box.innerHTML = "";
+
+    if (snapshot.empty) {
+      box.textContent = "अभी Services की जानकारी उपलब्ध नहीं है।";
+      return;
+    }
+
+    snapshot.forEach((service) => {
+      const data = service.data();
+
+      const item = document.createElement("div");
+      item.className = "bookrow";
+
+      const title = document.createElement("b");
+      title.textContent = data.name + " - ₹" + data.price;
+
+      item.appendChild(title);
+      box.appendChild(item);
+    });
+
+  } catch (error) {
+    box.textContent = "Services लोड नहीं हुईं: " + error.message;
+  }
+};
+
+window.loadPublicServices();
 window.adminLogin = async function() {
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
