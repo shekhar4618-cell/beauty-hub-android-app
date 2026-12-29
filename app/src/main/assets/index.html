@@ -103,7 +103,7 @@ function showBookings(){let a=JSON.parse(localStorage.getItem('bh_enquiries')||'
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, addDoc, collection, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, addDoc, collection, serverTimestamp, getDocs, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC1VgkrwgumdXScQwed9aMHG6aRcS1-od4",
@@ -164,8 +164,38 @@ window.saveBooking = async function(item) {
         " | सर्विस: " + (b.service || "") +
         " | तारीख: " + (b.date || "") +
         " | स्थिति: " + (b.status || "Pending");
-
       item.appendChild(details);
+
+      const confirmBtn = document.createElement("button");
+      confirmBtn.textContent = "Confirm Booking";
+      confirmBtn.onclick = async function() {
+        try {
+          await updateDoc(doc(db, "bookings", booking.id), {
+            status: "Confirmed"
+          });
+          alert("Booking Confirm हो गई!");
+          window.loadBookings();
+        } catch (error) {
+          alert("गलती: " + error.message);
+        }
+      };
+      item.appendChild(confirmBtn);
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Delete Booking";
+      deleteBtn.style.background = "#c62828";
+      deleteBtn.onclick = async function() {
+        if (!confirm("क्या आप यह Booking हटाना चाहते हैं?")) return;
+        try {
+          await deleteDoc(doc(db, "bookings", booking.id));
+          alert("Booking Delete हो गई!");
+          window.loadBookings();
+        } catch (error) {
+          alert("गलती: " + error.message);
+        }
+      };
+      item.appendChild(deleteBtn);
+
       box.appendChild(item);
     });
   } catch (error) {
