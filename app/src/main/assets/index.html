@@ -294,7 +294,8 @@ window.loadServices = async function() {
     box.textContent = "Services नहीं खुलीं: " + error.message;
   }
 };
-  window.loadPublicServices = async function() {
+  
+window.loadPublicServices = async function() {
   const box = document.getElementById("publicServices");
   box.textContent = "Services लोड हो रही हैं...";
 
@@ -309,14 +310,20 @@ window.loadServices = async function() {
 
     snapshot.forEach((service) => {
       const data = service.data();
-
       const item = document.createElement("div");
       item.className = "bookrow";
 
       const title = document.createElement("b");
-      title.textContent = data.name + " - ₹" + data.price;
+      title.textContent = data.name || "Beauty Service";
 
       item.appendChild(title);
+
+      if (data.priceVisible === true) {
+        const price = document.createElement("p");
+        price.textContent = "₹" + data.price;
+        item.appendChild(price);
+      }
+
       box.appendChild(item);
     });
 
@@ -324,6 +331,7 @@ window.loadServices = async function() {
     box.textContent = "Services लोड नहीं हुईं: " + error.message;
   }
 };
+
 
 window.loadPublicServices();
   window.addGalleryPhoto = async function() {
